@@ -99,6 +99,7 @@ Prérequis : Docker Desktop.
 
 ```bash
 git clone <repo> && cd immo-data-platform
+cp .env.example .env          # puis renseigner AIRFLOW_ADMIN_PASSWORD (obligatoire)
 docker compose up -d          # tout le stack en une commande
 ```
 
@@ -106,7 +107,7 @@ docker compose up -d          # tout le stack en une commande
 | --- | --- | --- |
 | Site | http://localhost:3000 | — |
 | API (Swagger) | http://localhost:8001/docs | — |
-| Airflow | http://localhost:8081 | admin / admin |
+| Airflow | http://localhost:8081 | admin / mot de passe du `.env` |
 
 Premier remplissage des données : déclencher le DAG (`immo_pipeline` ▶ dans l'UI Airflow, ou
 `docker compose exec airflow-scheduler airflow dags trigger immo_pipeline`) — ~10 min au premier

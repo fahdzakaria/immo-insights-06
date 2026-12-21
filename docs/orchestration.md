@@ -60,7 +60,7 @@ docker compose exec airflow-scheduler airflow dags test immo_pipeline
 # Activer la planification quotidienne (ou via le toggle de l'UI)
 docker compose exec airflow-scheduler airflow dags unpause immo_pipeline
 
-# UI : http://localhost:8081 (admin/admin) → DAG immo_pipeline → Graph
+# UI : http://localhost:8081 (admin / AIRFLOW_ADMIN_PASSWORD du .env) → DAG immo_pipeline → Graph
 ```
 
 Les DAGs sont créés **en pause** (`AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION`)

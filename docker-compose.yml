@@ -4,7 +4,7 @@
 # Services :
 #   - postgres           : base de métadonnées Airflow
 #   - airflow-init       : migration DB + création du compte admin (one-shot)
-#   - airflow-webserver  : UI Airflow  -> http://localhost:8080 (admin/admin)
+#   - airflow-webserver  : UI Airflow  -> http://127.0.0.1:8080 (admin / AIRFLOW_ADMIN_PASSWORD du .env)
 #   - airflow-scheduler  : exécution des DAGs (LocalExecutor)
 #   - api                : FastAPI     -> http://localhost:8000/docs
 #   - frontend           : Next.js    -> ajouté en Phase 6 (profil "frontend")
@@ -86,18 +86,23 @@ services:
       - -c
       - |
         airflow db migrate
+        # Mot de passe obligatoire (pas de valeur par défaut : le dépôt est public).
+        # Puis le mot de passe est toujours remis à celui du .env (compte déjà existant).
         airflow users create \
           --username "${AIRFLOW_ADMIN_USER:-admin}" \
-          --password "${AIRFLOW_ADMIN_PASSWORD:-admin}" \
+          --password "${AIRFLOW_ADMIN_PASSWORD:?Définis AIRFLOW_ADMIN_PASSWORD dans .env (voir .env.example)}" \
           --firstname Admin --lastname User \
           --role Admin --email admin@example.com || true
+        airflow users reset-password \
+          --username "${AIRFLOW_ADMIN_USER:-admin}" \
+          --password "${AIRFLOW_ADMIN_PASSWORD:?Définis AIRFLOW_ADMIN_PASSWORD dans .env (voir .env.example)}"
     restart: "no"
 
   airflow-webserver:
     <<: *airflow-common
     command: webserver
     ports:
-      - "${AIRFLOW_PORT:-8080}:8080"
+      - "127.0.0.1:${AIRFLOW_PORT:-8080}:8080"   # joignable depuis ce Mac seulement
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 30s
@@ -130,7 +135,7 @@ services:
   api:
     build: ./api
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"   # joignable depuis ce Mac seulement
     volumes:
       # Rechargement à chaud du code en dev
       - ./api/app:/app/app
@@ -151,7 +156,7 @@ services:
         # En local le site interroge l'API ; en ligne il embarque les marts en JSON
         NEXT_PUBLIC_DATA_SOURCE: api
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"   # joignable depuis ce Mac seulement
     depends_on:
       - api
     restart: unless-stopped
