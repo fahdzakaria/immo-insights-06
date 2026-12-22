@@ -26,6 +26,10 @@ x-airflow-common: &airflow-common
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    # Le Mac se met en veille pendant un run : au réveil, le dernier signe de vie des
+    # tâches a plus de 5 min (défaut) et Airflow les tuait comme « zombies » (vu le
+    # 2026-12-22 sur bronze.dpe). 12 h : la tâche reprend là où elle en était.
+    AIRFLOW__SCHEDULER__SCHEDULER_ZOMBIE_TASK_THRESHOLD: "43200"
     AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Paris
     AIRFLOW__WEBSERVER__DEFAULT_UI_TIMEZONE: Europe/Paris
     # Le code des pipelines est monté dans /opt/airflow/pipelines ;
